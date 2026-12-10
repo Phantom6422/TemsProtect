@@ -1,6 +1,6 @@
 # TemsProtect
 
-TemsProtect is a fast block-logging, rollback, restore and anti-griefing plugin for **Paper 26.3** and the wider Paper/Purpur 26.x line. It is a native Paper plugin (`paper-plugin.yml`), so Paper lists it under **Paper Plugins** in `/plugins`. It keeps CoreProtect's proven storage engine and command set while adding a TemsProtect-branded command, permission namespace, configuration folder and an opt-in GitHub update check.
+TemsProtect is a fast block-logging, rollback, restore and anti-griefing plugin for **Paper 26.4** and the wider Paper/Purpur 26.x line. It is a native Paper plugin (`paper-plugin.yml`), so Paper lists it under **Paper Plugins** in `/plugins`. It keeps CoreProtect's proven storage engine and command set while adding a TemsProtect-branded command, permission namespace, configuration folder and an opt-in GitHub update check.
 
 > A rebranded fork of [CoreProtect](https://github.com/PlayPro/CoreProtect) by Intelli and the CoreProtect contributors, maintained by [Phantom6422](https://github.com/Phantom6422) for [PhantomsNetwork](https://phantomsnetwork.org) internal use. The original project credit and the Artistic License 2.0 are retained.
 
@@ -16,8 +16,8 @@ If an existing `plugins/CoreProtect/` folder is present, it is moved to `plugins
 
 ## Platforms
 
-- Paper 26.3 (primary target, built against Paper API `26.3.build.262-stable`)
-- Paper/Purpur 26.1 and 26.2
+- Paper 26.4 (primary target, built against Paper API `26.4.build.58-alpha`)
+- Paper/Purpur 26.3 and 26.1
 - Paper 26.x on Folia (best effort)
 - Spigot, Bukkit and Fabric are not supported. Older Paper versions below 26.1 are not supported by this Paper plugin build.
 

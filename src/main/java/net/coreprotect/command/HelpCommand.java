@@ -3,8 +3,13 @@ package net.coreprotect.command;
 import java.util.Locale;
 
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 
 import net.coreprotect.command.parser.LocationParser;
+import net.coreprotect.command.ui.MenuUi;
+import net.coreprotect.command.ui.UiContext;
+import net.coreprotect.command.ui.UiDeliveryMode;
+import net.coreprotect.command.ui.UiFlag;
 import net.coreprotect.language.Phrase;
 import net.coreprotect.language.Selector;
 import net.coreprotect.utility.Chat;
@@ -12,12 +17,28 @@ import net.coreprotect.utility.Color;
 
 public class HelpCommand {
     protected static void runCommand(CommandSender player, boolean permission, String label, String[] args) {
-        int resultc = args.length;
-        String root = "/" + label;
+        if (UiContext.current() == UiFlag.DEFAULT && args != null) {
+            CommandArguments.UiFlagResult flagResult = CommandArguments.extractUiFlags(args);
+            if (flagResult.flag != UiFlag.DEFAULT) {
+                try (UiContext.Scope ignored = UiContext.push(flagResult.flag)) {
+                    runCommand(player, permission, label, flagResult.args);
+                }
+                return;
+            }
+            args = flagResult.args;
+        }
+
+        int resultc = args == null ? 0 : args.length;
+        String safeLabel = (label == null || label.trim().isEmpty()) ? "co" : label.trim();
+        String root = "/" + safeLabel;
         if (permission) {
+            boolean dialogMode = player instanceof Player && UiDeliveryMode.resolve(player, false) == UiDeliveryMode.DIALOG;
             if (resultc > 1) {
-                String helpcommand_original = args[1];
-                String helpcommand = args[1].toLowerCase(Locale.ROOT);
+                String helpcommand_original = args[1] == null ? "" : args[1];
+                if (dialogMode && MenuUi.showHelpTopic((Player) player, safeLabel, helpcommand_original)) {
+                    return;
+                }
+                String helpcommand = helpcommand_original.toLowerCase(Locale.ROOT);
                 helpcommand = helpcommand.replaceAll("[^a-zA-Z]", "");
                 Chat.sendMessage(player, Color.WHITE + "----- " + Color.DARK_AQUA + Phrase.build(Phrase.HELP_HEADER, "TemsProtect") + Color.WHITE + " -----");
                 if (helpcommand.equals("help")) {
@@ -30,7 +51,7 @@ public class HelpCommand {
                     Chat.sendMessage(player, "* " + Phrase.build(Phrase.HELP_INSPECT_4));
                     Chat.sendMessage(player, "* " + Phrase.build(Phrase.HELP_INSPECT_5));
                     Chat.sendMessage(player, "* " + Phrase.build(Phrase.HELP_INSPECT_6));
-                    Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.HELP_INSPECT_7).replace("/temsprotect i", root + " i"));
+                    Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.HELP_INSPECT_7).replace("/co i", root + " i"));
                 }
                 else if (helpcommand.equals("params") || helpcommand.equals("param") || helpcommand.equals("parameters") || helpcommand.equals("parameter")) {
                     sendParamsHelp(player, root, "lookup", Selector.FIRST, true);
@@ -47,7 +68,7 @@ public class HelpCommand {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " lookup <page[:rows]> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_LOOKUP_2));
                     Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.HELP_PARAMETER, root + " help params"));
                 }
-                else if (helpcommand.equals("page")) {
+                else if (helpcommand.equals("page") || helpcommand.equals("pg")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " page <page[:rows]> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_LOOKUP_2));
                 }
                 else if (helpcommand.equals("near")) {
@@ -97,19 +118,22 @@ public class HelpCommand {
                 else if (helpcommand.equals("i") || helpcommand.equals("include") || helpcommand.equals("iinclude") || helpcommand.equals("b") || helpcommand.equals("block") || helpcommand.equals("blocks") || helpcommand.equals("bblock") || helpcommand.equals("bblocks")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " lookup i:<include> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_INCLUDE_1));
                     Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.HELP_INCLUDE_2));
-                    Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.LINK_WIKI_BLOCK, "https://github.com/Phantom6422/TemsProtect"));
-                    Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.LINK_WIKI_ENTITY, "https://github.com/Phantom6422/TemsProtect"));
+                    Chat.sendLink(player, Color.GREY + Color.ITALIC, Phrase.LINK_WIKI_BLOCK, null, "https://github.com/Phantom6422/TemsProtect", "https://github.com/Phantom6422/TemsProtect");
+                    Chat.sendLink(player, Color.GREY + Color.ITALIC, Phrase.LINK_WIKI_ENTITY, null, "https://github.com/Phantom6422/TemsProtect", "https://github.com/Phantom6422/TemsProtect");
                 }
                 else if (helpcommand.equals("e") || helpcommand.equals("exclude") || helpcommand.equals("eexclude")) {
                     Chat.sendMessage(player, Color.DARK_AQUA + root + " lookup e:<exclude> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_EXCLUDE_1));
                     Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.HELP_EXCLUDE_2));
-                    Chat.sendMessage(player, Color.GREY + Color.ITALIC + Phrase.build(Phrase.LINK_WIKI_BLOCK, "https://github.com/Phantom6422/TemsProtect"));
+                    Chat.sendLink(player, Color.GREY + Color.ITALIC, Phrase.LINK_WIKI_BLOCK, null, "https://github.com/Phantom6422/TemsProtect", "https://github.com/Phantom6422/TemsProtect");
                 }
                 else {
                     Chat.sendMessage(player, Color.WHITE + Phrase.build(Phrase.HELP_NO_INFO, Color.WHITE, root + " help " + helpcommand_original));
                 }
             }
             else {
+                if (dialogMode && MenuUi.showLauncher((Player) player, safeLabel)) {
+                    return;
+                }
                 Chat.sendMessage(player, Color.WHITE + "----- " + Color.DARK_AQUA + Phrase.build(Phrase.HELP_HEADER, "TemsProtect") + Color.WHITE + " -----");
                 Chat.sendMessage(player, Color.DARK_AQUA + root + " help " + Color.GREY + "<command> " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_COMMAND));
                 Chat.sendMessage(player, Color.DARK_AQUA + root + " " + Color.GREY + "inspect " + Color.WHITE + "- " + Phrase.build(Phrase.HELP_INSPECT_COMMAND));

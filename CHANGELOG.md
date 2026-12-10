@@ -1,3 +1,21 @@
+26.4.0 - Upstream CoreProtect merge
+
+- Merge upstream CoreProtect through December 2026, including Minecraft 26.4 support
+- Add the Bukkit 26.4 adapter and Paper 26.3/26.4 adapter mapping
+- Adopt the new command router, Paper dialog/lookup UI, and UI navigation
+- Upgrade embedded DuckDB to 2.0.1.0 LTS
+- Include upstream security and correctness fixes:
+  - MySQL autoDeserialize/local-infile hardening
+  - bounded HTTP responses and safer redirects
+  - plugin-channel handshake throttling
+  - stricter lookup, inspect, and multi-table permission checks
+  - Folia region-ownership guards and scheduler fixes
+  - ClickHouse upgrade, purge, index, and retention fixes
+  - entity/vehicle/container logging attribution fixes
+- Keep the native Paper plugin structure, TemsProtect branding, Gradle build, and internal-use policy
+- Keep the privacy changes: no bStats, donation keys, statistics uploads, remote crash reports, or remote translation
+- Update the CI smoke matrix to Paper 26.3 and 26.4
+
 26.3.3 - Tab completion fix
 
 - Normalize Paper's empty suggestion arguments so first-level suggestions appear after `/temsprotect `

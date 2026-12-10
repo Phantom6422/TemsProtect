@@ -143,6 +143,13 @@ public class NetworkHandler implements Runnable {
         // No licence state exists in TemsProtect.
     }
 
+    /**
+     * Compatibility hook for upstream status code. The background checker
+     * refreshes itself, so there is no separate stale-refresh path.
+     */
+    public static void refreshUpdatesIfStale() {
+    }
+
     private boolean isAborted() {
         return cancelled || Thread.currentThread().isInterrupted();
     }

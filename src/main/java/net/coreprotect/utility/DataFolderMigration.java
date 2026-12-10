@@ -41,7 +41,7 @@ public final class DataFolderMigration {
             return;
         }
 
-        File source = new File(parent, "CoreProtect");
+        File source = new File(parent, "TemsProtect");
         if (!source.isDirectory()) {
             return;
         }
@@ -50,27 +50,27 @@ public final class DataFolderMigration {
         Path targetPath = target.toPath();
         try {
             Files.move(sourcePath, targetPath, StandardCopyOption.ATOMIC_MOVE);
-            plugin.getLogger().info("Migrated existing CoreProtect data folder to " + target.getName() + ".");
+            plugin.getLogger().info("Migrated existing TemsProtect data folder to " + target.getName() + ".");
             return;
         }
         catch (IOException | UnsupportedOperationException moveFailure) {
-            plugin.getLogger().info("Could not rename the CoreProtect data folder; attempting a safe copy.");
+            plugin.getLogger().info("Could not rename the TemsProtect data folder; attempting a safe copy.");
         }
 
         try {
             long size = directorySize(sourcePath);
             if (size > MAX_COPY_BYTES) {
-                plugin.getLogger().warning("Existing CoreProtect data folder is larger than 2 GiB; "
+                plugin.getLogger().warning("Existing TemsProtect data folder is larger than 2 GiB; "
                         + "move it to " + target.getPath() + " manually before starting the server.");
                 return;
             }
 
             copyTree(sourcePath, targetPath);
-            plugin.getLogger().info("Copied existing CoreProtect data folder to " + target.getName()
+            plugin.getLogger().info("Copied existing TemsProtect data folder to " + target.getName()
                     + ". The original folder was left in place.");
         }
         catch (IOException copyFailure) {
-            plugin.getLogger().warning("Could not migrate the CoreProtect data folder: " + copyFailure.getMessage()
+            plugin.getLogger().warning("Could not migrate the TemsProtect data folder: " + copyFailure.getMessage()
                     + ". TemsProtect will start with a new data folder at " + target.getPath() + ".");
         }
     }

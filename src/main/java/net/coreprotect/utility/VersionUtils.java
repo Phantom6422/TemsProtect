@@ -9,6 +9,8 @@ import org.bukkit.plugin.PluginDescriptionFile;
 import net.coreprotect.CoreProtect;
 import net.coreprotect.config.ConfigHandler;
 import net.coreprotect.language.Phrase;
+import net.coreprotect.services.BuildMetadata;
+import net.coreprotect.thread.NetworkHandler;
 import net.coreprotect.worldedit.CoreProtectEditSessionEvent;
 
 public class VersionUtils {
@@ -51,12 +53,23 @@ public class VersionUtils {
         return StringUtils.convertArray(parts);
     }
 
-    public static String getPluginVersion() {
+    public static String getRawPluginVersion() {
         CoreProtect instance = CoreProtect.getInstance();
-        if (instance == null || instance.getDescription() == null) {
-            return "";
+        if (instance != null && instance.getDescription() != null) {
+            String version = instance.getDescription().getVersion();
+            if (version != null) {
+                String trimmed = version.trim();
+                if (!trimmed.isEmpty() && !(trimmed.startsWith("${") && trimmed.endsWith("}"))) {
+                    return trimmed;
+                }
+            }
         }
-        return stripPreReleaseAndBuild(instance.getDescription().getVersion());
+        String metadataVersion = BuildMetadata.pluginVersion();
+        return metadataVersion == null ? "" : metadataVersion.trim();
+    }
+
+    public static String getPluginVersion() {
+        return stripPreReleaseAndBuild(getRawPluginVersion());
     }
 
     public static Integer[] getInternalPluginVersion() {
@@ -105,6 +118,9 @@ public class VersionUtils {
 
         if (branch.startsWith("-edge") && branch.length() >= 5) {
             name = name + " " + branch.substring(1, 2).toUpperCase(Locale.ROOT) + branch.substring(2, 5);
+        }
+        else if (isCommunityEdition()) {
+            name = name + " " + ConfigHandler.COMMUNITY_EDITION;
         }
 
         return name;
@@ -162,9 +178,7 @@ public class VersionUtils {
     }
 
     public static String getBranch() {
-        // Paper plugin metadata has no branch field. TemsProtect builds from the
-        // release branch; development branches can override this constant locally.
-        return "-release";
+        return BuildMetadata.editionBranch();
     }
 
     public static boolean newVersion(Integer[] oldVersion, Integer[] currentVersion) {

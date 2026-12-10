@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -45,7 +46,16 @@ public class ConfigFile {
         return LANGUAGE_EPOCH.get();
     }
 
+    public static long incrementLanguageEpoch() {
+        return LANGUAGE_EPOCH.incrementAndGet();
+    }
+
     public static void init(String fileName) throws IOException {
+        init(resolveDataDirectory(), fileName);
+    }
+
+    public static void init(Path dataDirectory, String fileName) throws IOException {
+        Path resolvedDirectory = dataDirectory != null ? dataDirectory : resolveDataDirectory();
         synchronized (LANGUAGE_LOCK) {
             boolean isCache = fileName.startsWith(".");
             if (!isCache) {
@@ -56,7 +66,7 @@ public class ConfigFile {
                 USER_VALUES.put(phrase.name(), phrase.getUserPhrase());
             }
 
-            loadFiles(fileName, isCache);
+            loadFiles(resolvedDirectory, fileName, isCache);
         }
     }
 
@@ -67,7 +77,7 @@ public class ConfigFile {
     public void load(final InputStream in, String fileName, boolean isCache) throws IOException {
         // if we fail reading, we will not corrupt our current config.
         final Map<String, String> newConfig = new LinkedHashMap<>(this.lang.size());
-        ConfigFile.load(in, newConfig, true);
+        ConfigFile.load(in, newConfig, true, isCache);
 
         this.lang.clear();
         this.lang.putAll(newConfig);
@@ -76,7 +86,7 @@ public class ConfigFile {
             for (final Entry<String, String> entry : this.lang.entrySet()) {
                 String key = entry.getKey();
                 String value = entry.getValue();
-                if (DEFAULT_VALUES.containsKey(key) && value.length() > 0 && (!isCache || DEFAULT_VALUES.get(key).equals(USER_VALUES.get(key)))) {
+                if (DEFAULT_VALUES.containsKey(key) && value.length() > 0 && (!isCache || Objects.equals(DEFAULT_VALUES.get(key), USER_VALUES.get(key)))) {
                     Phrase phrase = Phrase.valueOf(key);
                     if (!isCache) {
                         Language.setUserPhrase(phrase, value);
@@ -90,8 +100,14 @@ public class ConfigFile {
 
     // this function will close in
     public static void load(final InputStream in, final Map<String, String> config, boolean forceCase) throws IOException {
+        load(in, config, forceCase, false);
+    }
+
+    private static void load(final InputStream in, final Map<String, String> config, boolean forceCase, boolean strictUtf8) throws IOException {
         try (final InputStream in0 = in) {
-            BufferedReader reader = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8));
+            BufferedReader reader = new BufferedReader(strictUtf8
+                    ? new InputStreamReader(in, StandardCharsets.UTF_8.newDecoder())
+                    : new InputStreamReader(in, StandardCharsets.UTF_8));
             boolean firstLine = true;
             for (String line = reader.readLine(); line != null; line = reader.readLine()) {
                 if (firstLine) {
@@ -100,7 +116,7 @@ public class ConfigFile {
                         line = line.substring(1);
                     }
                 }
-                String trimmedLine = line.trim();
+                String trimmedLine = line.strip();
                 if (trimmedLine.isEmpty() || trimmedLine.startsWith("#")) {
                     continue;
                 }
@@ -111,23 +127,25 @@ public class ConfigFile {
                     continue;
                 }
 
-                String key = line.substring(0, split).trim();
+                String key = line.substring(0, split).strip();
+                if (key.isEmpty()) {
+                    continue;
+                }
                 String rawValue = line.substring(split + 1);
-                if (!forceCase) {
-                    int valueStart = 0;
-                    while (valueStart < rawValue.length() && Character.isWhitespace(rawValue.charAt(valueStart))) {
-                        valueStart++;
-                    }
+                int valueStart = 0;
+                while (valueStart < rawValue.length() && Character.isWhitespace(rawValue.charAt(valueStart))) {
+                    valueStart++;
+                }
+                char firstChar = valueStart < rawValue.length() ? rawValue.charAt(valueStart) : '\0';
+                if (!forceCase || firstChar == '\'' || firstChar == '"') {
                     int commentIndex = DatabaseConfigWriter.findComment(rawValue, valueStart);
                     if (commentIndex >= 0) {
                         rawValue = rawValue.substring(0, commentIndex);
                     }
                 }
-                String value = unescapeValue(rawValue.trim(), forceCase);
+                String value = unescapeValue(rawValue.strip(), forceCase);
 
-                if (forceCase) {
-                    key = key.toUpperCase(Locale.ROOT);
-                }
+                key = forceCase ? key.toUpperCase(Locale.ROOT) : key.toLowerCase(Locale.ROOT);
                 config.put(key, value);
             }
 
@@ -183,9 +201,19 @@ public class ConfigFile {
         return value;
     }
 
-    private static Map<String, byte[]> loadFiles(String fileName, boolean isCache) throws IOException {
+    private static Path resolveDataDirectory() {
         final CoreProtect plugin = CoreProtect.getInstance();
-        final File configFolder = plugin.getDataFolder();
+        if (plugin != null && plugin.getDataFolder() != null) {
+            return plugin.getDataFolder().toPath();
+        }
+        if (ConfigHandler.path != null && !ConfigHandler.path.isBlank()) {
+            return Paths.get(ConfigHandler.path);
+        }
+        return Paths.get(".");
+    }
+
+    private static Map<String, byte[]> loadFiles(Path dataDirectory, String fileName, boolean isCache) throws IOException {
+        final File configFolder = dataDirectory.toFile();
         if (!configFolder.exists()) {
             configFolder.mkdirs();
         }
@@ -298,12 +326,21 @@ public class ConfigFile {
     }
 
     public static void resetCache(String cacheName, String fileName) throws IOException {
+        resetCache(resolveDataDirectory(), cacheName, fileName);
+    }
+
+    public static void resetCache(Path dataDirectory, String cacheName, String fileName) throws IOException {
+        Path resolvedDirectory = dataDirectory != null ? dataDirectory : resolveDataDirectory();
         synchronized (LANGUAGE_LOCK) {
             LANGUAGE_EPOCH.incrementAndGet();
-            File file = new File(CoreProtect.getInstance().getDataFolder(), cacheName);
-            if (file.length() > 0) {
-                DatabaseConfigWriter.writeAtomically(file.toPath(), new byte[0]);
-                init(fileName);
+            Path file = resolvedDirectory.resolve(cacheName);
+            if (Files.isDirectory(file)) {
+                return;
+            }
+            boolean hadNonEmptyCache = Files.isRegularFile(file) && Files.size(file) > 0;
+            if (Files.deleteIfExists(file) && hadNonEmptyCache && fileName != null) {
+                Language.loadPhrases();
+                init(resolvedDirectory, fileName);
             }
         }
     }

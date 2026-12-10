@@ -7,7 +7,7 @@ plugins {
 
 defaultTasks("shadowJar")
 
-version = providers.gradleProperty("buildVersion").orElse("26.3.3").get()
+version = providers.gradleProperty("buildVersion").orElse("26.4.0").get()
 group = "net.temsprotect"
 
 java {
@@ -33,6 +33,7 @@ dependencies {
         isTransitive = false
     }
     compileOnly(libs.duckdb)
+    compileOnly(libs.sqlite)
     compileOnly(libs.log4j.core)
     compileOnly(libs.log4j.api)
     compileOnly(libs.fastasyncworldedit.core)
@@ -64,6 +65,12 @@ tasks.withType<Test>().configureEach {
 tasks.processResources {
     filesMatching("paper-plugin.yml") {
         expand("version" to project.version)
+    }
+    filesMatching("coreprotect-build.properties") {
+        expand(
+            "version" to project.version,
+            "branch" to "release"
+        )
     }
     filesMatching("temsprotect.properties") {
         expand("duckdbVersion" to libs.versions.duckdb.get())

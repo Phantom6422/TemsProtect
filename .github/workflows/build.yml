@@ -35,8 +35,8 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
 
-      # On tag pushes (v*) the tag defines the build version: v26.3 builds
-      # TemsProtect-26.3.jar by overriding the Gradle buildVersion property.
+      # On tag pushes (v*) the tag defines the build version: v26.4 builds
+      # TemsProtect-26.4.jar by overriding the Gradle buildVersion property.
       - name: Derive version from tag
         id: tagver
         run: |
@@ -62,7 +62,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc_version: ['26.2', '26.3']
+        mc_version: ['26.3', '26.4']
     permissions:
       actions: write
     steps:

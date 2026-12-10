@@ -7,10 +7,13 @@ import org.bukkit.plugin.PluginDescriptionFile;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import net.coreprotect.CoreProtect;
-import net.coreprotect.command.CommandRegistration;
 import net.coreprotect.command.PurgeCommand;
+import net.coreprotect.command.CommandRegistration;
+import net.coreprotect.command.ui.UiBootstrap;
+import net.coreprotect.config.Config;
 import net.coreprotect.config.ConfigHandler;
 import net.coreprotect.consumer.Consumer;
+import net.coreprotect.database.DuckDBRecovery;
 import net.coreprotect.language.Language;
 import net.coreprotect.language.Phrase;
 import net.coreprotect.listener.ListenerHandler;
@@ -24,6 +27,7 @@ import net.coreprotect.utility.ChatUtils;
 import net.coreprotect.utility.Extensions;
 import net.coreprotect.utility.EntitySpawnTracking;
 import net.coreprotect.utility.ErrorReporter;
+import net.coreprotect.utility.VersionUtils;
 
 /**
  * Service responsible for plugin initialization tasks
@@ -38,29 +42,52 @@ public class PluginInitializationService {
      * Initializes plugin components and configurations
      *
      * @param plugin
-     *            The TemsProtect plugin instance
+     *            The CoreProtect plugin instance
      * @return true if initialization was successful, false otherwise
      */
     public static boolean initializePlugin(CoreProtect plugin) {
-        // Load language phrases
-        Language.loadPhrases();
-
-        // Capture primary-thread server port and cached license before startup checks
-        NetworkHandler.setServerPort(plugin.getServer().getPort());
-        NetworkHandler.loadCachedLicense();
-
-        // Perform version checks
-        boolean start = VersionCheckService.performVersionChecks();
-        if (!start) {
-            return false;
+        CoreProtectRuntime runtime = plugin != null ? plugin.getRuntime() : null;
+        if (runtime == null) {
+            runtime = CoreProtectRuntime.forPlugin(plugin);
         }
 
+        boolean start;
         try {
+            CoreProtectRuntime.bindActive(runtime);
+            ErrorReporter.enable();
+
+            // Load language phrases
+            Language.loadPhrases();
+
+            // Capture primary-thread server port and cached license before startup checks
+            NetworkHandler.setServerPort(plugin.getServer().getPort());
+            NetworkHandler.loadCachedLicense();
+
+            // Perform version checks
+            start = VersionCheckService.performVersionChecks();
+            if (!start) {
+                runtime.markEnableFailed();
+                ErrorReporter.abortOnStartupFailure();
+                CoreProtectRuntime.unbindActive(runtime);
+                return false;
+            }
+
+            if (!runtime.beginEnable()) {
+                runtime.markEnableFailed();
+                ErrorReporter.abortOnStartupFailure();
+                CoreProtectRuntime.unbindActive(runtime);
+                return false;
+            }
+
+            EntitySpawnTracking.clearSession();
+
             // Initialize core components
             PurgeCommand.resetShutdownCancellation();
             Consumer.initialize();
+            DuckDBRecovery.install(runtime);
 
-            // Register commands
+            // Register commands and UI openers
+            UiBootstrap.registerAll();
             registerCommands(plugin);
 
             // Ensure data directory exists
@@ -70,29 +97,52 @@ public class PluginInitializationService {
             start = ConfigHandler.performInitialization(true);
             if (start) {
                 new ListenerHandler(plugin);
+
+                // Start background services
+                startBackgroundServices(plugin);
+
+                runtime.markEnabled();
+
+                // Display startup messages
+                displayStartupMessages(plugin);
+
+            }
+            else {
+                cleanupFailedStartup(runtime);
             }
         }
         catch (Exception e) {
             ErrorReporter.report(e);
+            cleanupFailedStartup(runtime);
             return false;
         }
-
-        if (start) {
-            // Display startup messages
-            displayStartupMessages(plugin);
-
-            // Start background services
-            startBackgroundServices(plugin);
+        catch (Error e) {
+            cleanupFailedStartup(runtime);
+            throw e;
         }
 
         return start;
+    }
+
+    private static void cleanupFailedStartup(CoreProtectRuntime runtime) {
+        EntitySpawnTracking.clearSession();
+        DuckDBRecovery.shutdown(runtime);
+        runtime.markEnableFailed();
+        Extensions.stopBackgroundService();
+        TickTimeMonitor.shutdown();
+        CacheHandler.stopThread(2000L);
+        NetworkHandler.stopThreads(2000L);
+        UpdateCheckService.reset();
+        BaseInspector.shutdown();
+        ErrorReporter.abortOnStartupFailure();
+        CoreProtectRuntime.unbindActive(runtime);
     }
 
     /**
      * Registers plugin commands
      *
      * @param plugin
-     *            The TemsProtect plugin instance
+     *            The CoreProtect plugin instance
      */
     private static void registerCommands(CoreProtect plugin) {
         CommandRegistration.register(plugin);
@@ -112,7 +162,7 @@ public class PluginInitializationService {
      * Displays startup messages in the console
      *
      * @param plugin
-     *            The TemsProtect plugin instance
+     *            The CoreProtect plugin instance
      */
     private static void displayStartupMessages(JavaPlugin plugin) {
         PluginDescriptionFile pluginDescription = plugin.getDescription();
@@ -138,10 +188,11 @@ public class PluginInitializationService {
      * Starts background services
      *
      * @param plugin
-     *            The TemsProtect plugin instance
+     *            The CoreProtect plugin instance
      */
     private static void startBackgroundServices(CoreProtect plugin) {
-        // Start network handler
+        // Configure update check service and start network handler
+        UpdateCheckService.configure(Config.getGlobal().CHECK_UPDATES, VersionUtils.getPluginVersion());
         Scheduler.scheduleSyncDelayedTask(plugin, () -> {
             try {
                 NetworkHandler.startThread(new NetworkHandler(true, true));
@@ -160,8 +211,8 @@ public class PluginInitializationService {
         // Start inspector lookup threads
         BaseInspector.startLookups();
 
-        Consumer.startConsumer();
         EntitySpawnTracking.initializeLoadedEntities();
+        Consumer.startConsumer();
         Extensions.startBackgroundService();
     }
 }

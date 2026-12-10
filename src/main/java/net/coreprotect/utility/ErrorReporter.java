@@ -33,4 +33,24 @@ public final class ErrorReporter {
 
         return true;
     }
+
+    /**
+     * Compatibility hook for upstream lifecycle code. TemsProtect reports
+     * locally and has no background upload queue to enable.
+     */
+    public static void enable() {
+    }
+
+    /**
+     * Compatibility hook for upstream startup failure handling.
+     */
+    public static void abortOnStartupFailure() {
+    }
+
+    /**
+     * Compatibility hook for upstream shutdown handling. There is no remote
+     * queue to drain in TemsProtect.
+     */
+    public static void shutdownAndDrain(long timeoutMillis) {
+    }
 }

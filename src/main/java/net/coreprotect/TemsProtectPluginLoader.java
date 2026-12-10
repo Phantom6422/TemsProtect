@@ -24,7 +24,7 @@ public final class TemsProtectPluginLoader implements PluginLoader {
 
     private static final String DUCKDB_GROUP = "org.duckdb";
     private static final String DUCKDB_ARTIFACT = "duckdb_jdbc";
-    private static final String DEFAULT_DUCKDB_VERSION = "1.4.5.0";
+    private static final String DEFAULT_DUCKDB_VERSION = "2.0.1.0";
 
     @Override
     public void classloader(PluginClasspathBuilder classpathBuilder) {
