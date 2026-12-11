@@ -6,3 +6,5 @@ pluginManagement {
 }
 
 rootProject.name = "TemsProtect"
+include("core")
+include("paper")

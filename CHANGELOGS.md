@@ -2,6 +2,14 @@
 
 Release history for TemsProtect. GitHub Releases are not used; build artifacts are distributed internally and the source is versioned by tag.
 
+26.4.1 - Multi-module Gradle layout
+
+- Split the project into `core` and `paper` modules, matching TemsSleep and TemsLogin
+- Keep all plugin logic in `core`; move Paper metadata, loader and command registration into `paper`
+- Add a core platform interface and ServiceLoader-based Paper module
+- Build the shaded jar at `paper/build/libs/TemsProtect-<version>.jar`
+- Keep the native Paper command registration, DuckDB loader and branding
+
 26.4.0 - Upstream CoreProtect merge
 
 - Merge upstream CoreProtect through December 2026, including Minecraft 26.4 support

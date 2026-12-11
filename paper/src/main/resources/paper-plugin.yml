@@ -1,7 +1,7 @@
 name: TemsProtect
 version: '${version}'
 main: net.coreprotect.CoreProtect
-loader: net.coreprotect.TemsProtectPluginLoader
+loader: net.coreprotect.paper.TemsProtectPluginLoader
 api-version: '26.1'
 description: >
              Fast block logging, rollback, restore and anti-griefing for Paper servers.

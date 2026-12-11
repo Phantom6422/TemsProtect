@@ -1,4 +1,4 @@
-package net.coreprotect;
+package net.coreprotect.paper;
 
 import java.io.IOException;
 import java.io.InputStream;

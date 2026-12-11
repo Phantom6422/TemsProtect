@@ -1,12 +1,19 @@
 package net.coreprotect;
 
 import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.ServiceLoader;
 
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 
+import net.coreprotect.command.CommandHandler;
+import net.coreprotect.command.TabHandler;
 import net.coreprotect.config.ConfigHandler;
 import net.coreprotect.language.Phrase;
+import net.coreprotect.platform.IPlatformModule;
+import net.coreprotect.platform.PlatformCommand;
 import net.coreprotect.services.CoreProtectRuntime;
 import net.coreprotect.services.PluginInitializationService;
 import net.coreprotect.services.ShutdownService;
@@ -30,6 +37,7 @@ public final class CoreProtect extends JavaPlugin {
     }
 
     private final CoreProtectAPI api = new CoreProtectAPI(this);
+    private final List<IPlatformModule> platformModules = new ArrayList<>();
     private volatile CoreProtectRuntime runtime = CoreProtectRuntime.forPlugin(this);
 
     /**
@@ -57,6 +65,10 @@ public final class CoreProtect extends JavaPlugin {
         if (this.runtime == null) {
             this.runtime = CoreProtectRuntime.forPlugin(this);
         }
+        for (IPlatformModule module : ServiceLoader.load(IPlatformModule.class, this.getClass().getClassLoader())) {
+            module.setup();
+            this.platformModules.add(module);
+        }
         DataFolderMigration.migrateIfNeeded(this);
         ConfigHandler.path = this.getDataFolder().getPath() + File.separator;
 
@@ -81,11 +93,29 @@ public final class CoreProtect extends JavaPlugin {
             ErrorReporter.shutdownAndDrain(2_000L);
         }
         finally {
+            unregisterPlatformCommands();
             if (activeRuntime != null) {
                 activeRuntime.markEnableFailed();
                 activeRuntime.completeLegacyShutdownCleanup();
                 CoreProtectRuntime.unbindActive(activeRuntime);
             }
+        }
+    }
+
+    public void registerPlatformCommands() {
+        List<PlatformCommand> commands = List.of(
+                new PlatformCommand("temsprotect", "temsprotect.co", List.of("tems")),
+                new PlatformCommand("co", "temsprotect.co", List.of()),
+                new PlatformCommand("core", "coreprotect.core", List.of()),
+                new PlatformCommand("coreprotect", "coreprotect.coreprotect", List.of()));
+        for (IPlatformModule module : this.platformModules) {
+            module.registerCommands(this, commands, CommandHandler.getInstance(), new TabHandler());
+        }
+    }
+
+    public void unregisterPlatformCommands() {
+        for (IPlatformModule module : this.platformModules) {
+            module.unregisterCommands();
         }
     }
 

@@ -8,7 +8,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 import net.coreprotect.CoreProtect;
 import net.coreprotect.command.PurgeCommand;
-import net.coreprotect.command.CommandRegistration;
 import net.coreprotect.command.ui.UiBootstrap;
 import net.coreprotect.config.Config;
 import net.coreprotect.config.ConfigHandler;
@@ -145,7 +144,7 @@ public class PluginInitializationService {
      *            The CoreProtect plugin instance
      */
     private static void registerCommands(CoreProtect plugin) {
-        CommandRegistration.register(plugin);
+        plugin.registerPlatformCommands();
     }
 
     /**

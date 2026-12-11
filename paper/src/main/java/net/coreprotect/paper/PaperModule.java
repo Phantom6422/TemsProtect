@@ -1,45 +1,53 @@
-package net.coreprotect.command;
+package net.coreprotect.paper;
 
 import java.util.Collection;
 import java.util.List;
 
 import org.bukkit.command.Command;
+import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.TabCompleter;
+import org.bukkit.plugin.Plugin;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 
-import net.coreprotect.CoreProtect;
 import net.coreprotect.language.Phrase;
+import net.coreprotect.platform.IPlatformModule;
+import net.coreprotect.platform.PlatformCommand;
 import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.Color;
 
 /**
- * Registers the TemsProtect commands through Paper's Brigadier lifecycle API.
+ * Paper platform module.
  *
- * <p>Paper plugins ignore the {@code commands} section of plugin metadata, so
- * the commands are registered as {@link BasicCommand}s. Each command keeps the
- * existing Bukkit-style argument parser, which preserves the CoreProtect
- * command syntax, permissions and tab completion.</p>
+ * <p>Paper plugins register commands through the Brigadier lifecycle API rather
+ * than the {@code commands} section of plugin metadata. The existing Bukkit
+ * command parser and tab completer are reused through a thin delegate.</p>
  */
-public final class CommandRegistration {
+public final class PaperModule implements IPlatformModule {
 
-    private CommandRegistration() {
-        throw new IllegalStateException("Utility class");
+    @Override
+    public void setup() {
+        // No platform bootstrap is required.
     }
 
-    public static void register(CoreProtect plugin) {
+    @Override
+    public void registerCommands(Plugin plugin, List<PlatformCommand> commands, CommandExecutor executor,
+            TabCompleter completer) {
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
-            event.registrar().register("temsprotect", "TemsProtect main command", List.of("tems"),
-                    new Handler("temsprotect", "temsprotect.co"));
-            event.registrar().register("co", "TemsProtect command alias", List.of(),
-                    new Handler("co", "temsprotect.co"));
-            event.registrar().register("core", "TemsProtect legacy command alias", List.of(),
-                    new Handler("core", "coreprotect.core"));
-            event.registrar().register("coreprotect", "TemsProtect legacy command alias", List.of(),
-                    new Handler("coreprotect", "coreprotect.coreprotect"));
+            for (PlatformCommand command : commands) {
+                event.registrar().register(command.name(), "TemsProtect command", command.aliases(),
+                        new Handler(command.name(), command.permission(), executor, completer));
+            }
         });
+    }
+
+    @Override
+    public void unregisterCommands() {
+        // Paper owns the Brigadier command lifecycle; commands are re-registered
+        // when the plugin is enabled again.
     }
 
     private static final class Handler implements BasicCommand {
@@ -47,28 +55,32 @@ public final class CommandRegistration {
         private final String name;
         private final String permission;
         private final Command delegate;
-        private final TabHandler tabHandler = new TabHandler();
+        private final CommandExecutor executor;
+        private final TabCompleter completer;
 
-        private Handler(String name, String permission) {
+        private Handler(String name, String permission, CommandExecutor executor, TabCompleter completer) {
             this.name = name;
             this.permission = permission;
             this.delegate = new DelegateCommand(name, permission);
+            this.executor = executor;
+            this.completer = completer;
         }
 
         @Override
         public void execute(CommandSourceStack source, String[] args) {
             CommandSender sender = source.getSender();
             if (!sender.hasPermission(permission)) {
-                Chat.sendMessage(sender, Color.DARK_AQUA + "TemsProtect " + Color.WHITE + "- " + Phrase.build(Phrase.NO_PERMISSION));
+                Chat.sendMessage(sender, Color.DARK_AQUA + "TemsProtect " + Color.WHITE + "- "
+                        + Phrase.build(Phrase.NO_PERMISSION));
                 return;
             }
-            CommandHandler.getInstance().onCommand(sender, delegate, name, args);
+            executor.onCommand(sender, delegate, name, args);
         }
 
         @Override
         public Collection<String> suggest(CommandSourceStack source, String[] args) {
             String[] suggestionArgs = args.length == 0 ? new String[] { "" } : args;
-            Collection<String> suggestions = tabHandler.onTabComplete(source.getSender(), delegate, name, suggestionArgs);
+            Collection<String> suggestions = completer.onTabComplete(source.getSender(), delegate, name, suggestionArgs);
             return suggestions == null ? List.of() : suggestions;
         }
 
@@ -84,9 +96,9 @@ public final class CommandRegistration {
     }
 
     /**
-     * Minimal Bukkit Command used by the existing command handlers for their
-     * name, permission and usage output. It is never registered with Bukkit's
-     * command map.
+     * Minimal Bukkit command used by the existing CoreProtect command parser
+     * for its name, permission and usage output. It is never registered with
+     * Bukkit's command map.
      */
     private static final class DelegateCommand extends Command {
 

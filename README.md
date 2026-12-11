@@ -66,7 +66,12 @@ See [CHANGELOGS.md](CHANGELOGS.md) for the release history.
 ./gradlew clean build
 ```
 
-Requires JDK 25. The shaded jar is written to `build/libs/TemsProtect-<version>.jar`. Run the unit tests with `./gradlew test`.
+Requires JDK 25. The shaded jar is written to `paper/build/libs/TemsProtect-<version>.jar`. Run the unit tests with `./gradlew test`.
+
+## Project layout
+
+- `core/` — plugin logic, commands, database, listeners and tests
+- `paper/` — Paper plugin metadata, DuckDB loader and Paper command registration
 
 ## Credits
 
