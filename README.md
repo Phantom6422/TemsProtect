@@ -7,7 +7,7 @@ TemsProtect is a fast block-logging, rollback, restore and anti-griefing plugin 
 ## Install
 
 1. Use **Java 25** (required by Paper 26.x) and a Paper or Purpur 26.1+ server.
-2. Download the [latest release](https://github.com/Phantom6422/TemsProtect/releases/latest) and place `TemsProtect-<version>.jar` in `plugins/`.
+2. Build the jar with Gradle or use the internally distributed `TemsProtect-<version>.jar`, then place it in `plugins/`.
 3. Start the server. Paper loads TemsProtect as a **Paper plugin** and the plugin creates `plugins/TemsProtect/`.
 
 If an existing `plugins/CoreProtect/` folder is present, it is moved to `plugins/TemsProtect/` on first start. Existing tables use the `co_` prefix and are opened as-is, so no database migration is required.
@@ -54,7 +54,11 @@ The primary namespace is `temsprotect.*` (for example `temsprotect.rollback`, `t
 
 ## Privacy
 
-TemsProtect does **not** use bStats, donation keys, licence servers, crash-report uploads or remote language translation. The only optional network request is a read-only GitHub release check, disabled by default (`check-updates: false`). See `config.yml` for `update-checker-repository`.
+TemsProtect does **not** use bStats, donation keys, licence servers, crash-report uploads or remote language translation. The optional GitHub update check is disabled by default; release binaries are distributed internally and are not hosted on GitHub Releases. See `config.yml` for `update-checker-repository`.
+
+## Changelog
+
+See [CHANGELOGS.md](CHANGELOGS.md) for the release history.
 
 ## Build
 

@@ -1,3 +1,7 @@
+# Changelogs
+
+Release history for TemsProtect. GitHub Releases are not used; build artifacts are distributed internally and the source is versioned by tag.
+
 26.4.0 - Upstream CoreProtect merge
 
 - Merge upstream CoreProtect through December 2026, including Minecraft 26.4 support
