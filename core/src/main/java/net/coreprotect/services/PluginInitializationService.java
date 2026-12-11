@@ -18,15 +18,12 @@ import net.coreprotect.language.Phrase;
 import net.coreprotect.listener.ListenerHandler;
 import net.coreprotect.listener.player.inspector.BaseInspector;
 import net.coreprotect.thread.CacheHandler;
-import net.coreprotect.thread.NetworkHandler;
-import net.coreprotect.thread.Scheduler;
 import net.coreprotect.thread.TickTimeMonitor;
 import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.ChatUtils;
 import net.coreprotect.utility.Extensions;
 import net.coreprotect.utility.EntitySpawnTracking;
 import net.coreprotect.utility.ErrorReporter;
-import net.coreprotect.utility.VersionUtils;
 
 /**
  * Service responsible for plugin initialization tasks
@@ -57,10 +54,6 @@ public class PluginInitializationService {
 
             // Load language phrases
             Language.loadPhrases();
-
-            // Capture primary-thread server port and cached license before startup checks
-            NetworkHandler.setServerPort(plugin.getServer().getPort());
-            NetworkHandler.loadCachedLicense();
 
             // Perform version checks
             start = VersionCheckService.performVersionChecks();
@@ -130,8 +123,6 @@ public class PluginInitializationService {
         Extensions.stopBackgroundService();
         TickTimeMonitor.shutdown();
         CacheHandler.stopThread(2000L);
-        NetworkHandler.stopThreads(2000L);
-        UpdateCheckService.reset();
         BaseInspector.shutdown();
         ErrorReporter.abortOnStartupFailure();
         CoreProtectRuntime.unbindActive(runtime);
@@ -190,17 +181,6 @@ public class PluginInitializationService {
      *            The CoreProtect plugin instance
      */
     private static void startBackgroundServices(CoreProtect plugin) {
-        // Configure update check service and start network handler
-        UpdateCheckService.configure(Config.getGlobal().CHECK_UPDATES, VersionUtils.getPluginVersion());
-        Scheduler.scheduleSyncDelayedTask(plugin, () -> {
-            try {
-                NetworkHandler.startThread(new NetworkHandler(true, true));
-            }
-            catch (Exception e) {
-                ErrorReporter.report(e);
-            }
-        }, 0);
-
         // Start tick time monitor (only used where native tick timings are unavailable)
         TickTimeMonitor.initialize(plugin);
 

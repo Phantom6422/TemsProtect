@@ -72,7 +72,6 @@ public class Config {
     private final HashMap<String, String> config;
     private Config defaults;
 
-    public String UPDATE_REPOSITORY;
     public volatile String DATABASE_TYPE;
     public String CLICKHOUSE_HOST;
     public String CLICKHOUSE_DATABASE;
@@ -103,7 +102,6 @@ public class Config {
     public boolean EXCLUDE_TNT;
     public boolean NETWORK_DEBUG;
     public volatile boolean MYSQL;
-    public boolean CHECK_UPDATES;
     public boolean ERROR_REPORTING;
     public boolean API_ENABLED;
     public boolean VERBOSE;
@@ -161,7 +159,6 @@ public class Config {
     public int SQLITE_CHECKPOINT_INTERVAL_SECONDS = 30;
 
     static {
-        DEFAULT_VALUES.put("update-checker-repository", "Phantom6422/TemsProtect");
         DEFAULT_VALUES.put("database-type", "duckdb");
         DEFAULT_VALUES.put("table-prefix", "co_");
         DEFAULT_VALUES.put("mysql-host", "127.0.0.1");
@@ -180,7 +177,6 @@ public class Config {
         DEFAULT_VALUES.put("duckdb-max-temp-directory-size", "10GB");
         DEFAULT_VALUES.put("language", "en");
         DEFAULT_VALUES.put("auto-purge", "false");
-        DEFAULT_VALUES.put("check-updates", "false");
         DEFAULT_VALUES.put("error-reporting", "false");
         DEFAULT_VALUES.put("api-enabled", "true");
         DEFAULT_VALUES.put("verbose", "true");
@@ -225,7 +221,6 @@ public class Config {
         DEFAULT_VALUES.put("username-changes", "true");
         DEFAULT_VALUES.put("worldedit", "true");
 
-        HEADERS.put("update-checker-repository", new String[] { "# GitHub repository (owner/name) used for the optional update check.", "# Private repositories return 404 to an unauthenticated server; the check then stays quiet." });
         HEADERS.put("database-type", new String[] { "# Database engine used by TemsProtect. Valid values are duckdb, clickhouse, sqlite, and mysql.", "# Run /co reload or restart the server after changing the database engine or connection target." });
         HEADERS.put("mysql-host", new String[] { "# Connection settings for MySQL." });
         HEADERS.put("enable-ssl", new String[] { "# Enable TLS for the MySQL connection. Recommended whenever the database is not on localhost." });
@@ -234,7 +229,6 @@ public class Config {
         HEADERS.put("duckdb-memory-limit", new String[] { "# Resource limits for the embedded DuckDB database.", "# The memory limit controls DuckDB's buffer manager; the temporary limit caps spill data and is not preallocated." });
         HEADERS.put("language", new String[] { "# Language file. Missing phrases fall back to the bundled English messages." });
         HEADERS.put("auto-purge", new String[] { "# Automatically purge data older than the configured time.", "# Examples: 30d, 12w, 6mo. Set to false to disable." });
-        HEADERS.put("check-updates", new String[] { "# If enabled, TemsProtect will perform a read-only update check against GitHub when the server starts.", });
         HEADERS.put("error-reporting", new String[] { "# Retained for configuration compatibility. TemsProtect never sends error reports off-server." });
         HEADERS.put("api-enabled", new String[] { "# If enabled, other plugins will be able to utilize the TemsProtect API.", });
         HEADERS.put("verbose", new String[] { "# If enabled, extra data is displayed during rollbacks and restores.", "# Can be manually triggered by adding \"#verbose\" to your rollback command." });
@@ -293,7 +287,6 @@ public class Config {
         this.NETWORK_DEBUG = this.getBoolean("network-debug", false);
         this.UNKNOWN_LOGGING = this.getBoolean("unknown-logging", false);
         this.MAXIMUM_POOL_SIZE = this.getInt("maximum-pool-size", 10);
-        this.UPDATE_REPOSITORY = this.getString("update-checker-repository");
         this.DATABASE_TYPE = this.getString("database-type");
         this.CLICKHOUSE_HOST = this.getString("clickhouse-host");
         int clickHousePort = this.getInt("clickhouse-port", 8123);
@@ -325,7 +318,6 @@ public class Config {
         this.LANGUAGE = this.getString("language");
         this.AUTO_PURGE = this.getString("auto-purge");
         this.AUTO_PURGE_TIME = this.getString("auto-purge-time");
-        this.CHECK_UPDATES = this.getBoolean("check-updates");
         this.ERROR_REPORTING = this.getBoolean("error-reporting");
         this.API_ENABLED = this.getBoolean("api-enabled");
         this.VERBOSE = this.getBoolean("verbose");

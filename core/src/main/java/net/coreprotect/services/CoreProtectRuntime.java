@@ -50,13 +50,11 @@ import net.coreprotect.database.Database;
 import net.coreprotect.database.DatabaseType;
 import net.coreprotect.database.DuckDBRecovery;
 import net.coreprotect.language.Phrase;
-import net.coreprotect.thread.NetworkHandler;
 import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.Color;
 import net.coreprotect.utility.EntitySpawnTracking;
 import net.coreprotect.utility.ErrorReporter;
 import net.coreprotect.utility.Util;
-import net.coreprotect.utility.VersionUtils;
 
 /**
  * Instance-scoped runtime coordinating lifecycle, read leases, operation claims,
@@ -1982,7 +1980,6 @@ public final class CoreProtectRuntime {
                 ConfigHandler.clearRollbackSessions();
             }
             EntitySpawnTracking.invalidateDatabaseVerification();
-            NetworkHandler.stopThreads(2_000L);
             if (abortLegacyReloadIfShuttingDown(null)) {
                 sendConnectedMessage(connection, sender, Color.DARK_AQUA + "TemsProtect " + Color.WHITE + "- " + Phrase.build(Phrase.RELOAD_FAILED));
                 return false;
@@ -2007,8 +2004,6 @@ public final class CoreProtectRuntime {
             for (String note : notes) {
                 sendConnectedMessage(connection, sender, Color.DARK_AQUA + "TemsProtect " + Color.WHITE + "- " + note);
             }
-            UpdateCheckService.configure(Config.getGlobal().CHECK_UPDATES, VersionUtils.getPluginVersion());
-            NetworkHandler.startThread(new NetworkHandler(false, Config.getGlobal().CHECK_UPDATES));
             return true;
         }
         finally {
@@ -2137,7 +2132,6 @@ public final class CoreProtectRuntime {
                 ConfigHandler.clearRollbackSessions();
             }
             EntitySpawnTracking.invalidateDatabaseVerification();
-            NetworkHandler.stopThreads(2_000L);
             if (abortLegacyReloadIfShuttingDown(claim)) {
                 return ReloadOutcome.failure(Phrase.RELOAD_FAILED, null);
             }
@@ -2158,8 +2152,6 @@ public final class CoreProtectRuntime {
             if (syncLegacyGlobals) {
                 Consumer.clearDatabaseReloadPause();
             }
-            UpdateCheckService.configure(Config.getGlobal().CHECK_UPDATES, VersionUtils.getPluginVersion());
-            NetworkHandler.startThread(new NetworkHandler(false, Config.getGlobal().CHECK_UPDATES));
             return ReloadOutcome.success(notes);
         }
         catch (InterruptedException e) {
@@ -2483,7 +2475,6 @@ public final class CoreProtectRuntime {
                 ConfigHandler.clearRollbackSessions();
             }
             EntitySpawnTracking.invalidateDatabaseVerification();
-            NetworkHandler.stopThreads(2_000L);
             if (abortLegacyReloadIfShuttingDown(claim)) {
                 return ReloadOutcome.failure(Phrase.RELOAD_FAILED, null);
             }
@@ -2498,8 +2489,6 @@ public final class CoreProtectRuntime {
             if (syncLegacyGlobals) {
                 Consumer.clearDatabaseReloadPause();
             }
-            UpdateCheckService.configure(Config.getGlobal().CHECK_UPDATES, VersionUtils.getPluginVersion());
-            NetworkHandler.startThread(new NetworkHandler(false, Config.getGlobal().CHECK_UPDATES));
             return ReloadOutcome.success(notes);
         }
         catch (InterruptedException failure) {

@@ -1,6 +1,6 @@
 # TemsProtect
 
-TemsProtect is a fast block-logging, rollback, restore and anti-griefing plugin for **Paper 26.4** and the wider Paper/Purpur 26.x line. It is a native Paper plugin (`paper-plugin.yml`), so Paper lists it under **Paper Plugins** in `/plugins`. It keeps CoreProtect's proven storage engine and command set while adding a TemsProtect-branded command, permission namespace, configuration folder and an opt-in GitHub update check.
+TemsProtect is a fast block-logging, rollback, restore and anti-griefing plugin for **Paper 26.4** and the wider Paper/Purpur 26.x line. It is a native Paper plugin (`paper-plugin.yml`), so Paper lists it under **Paper Plugins** in `/plugins`. It keeps CoreProtect's proven storage engine and command set while adding a TemsProtect-branded command, permission namespace and configuration folder.
 
 > A rebranded fork of [CoreProtect](https://github.com/PlayPro/CoreProtect) by Intelli and the CoreProtect contributors, maintained by [Phantom6422](https://github.com/Phantom6422) for [PhantomsNetwork](https://phantomsnetwork.org) internal use. The original project credit and the Artistic License 2.0 are retained.
 
@@ -54,7 +54,7 @@ The primary namespace is `temsprotect.*` (for example `temsprotect.rollback`, `t
 
 ## Privacy
 
-TemsProtect does **not** use bStats, donation keys, licence servers, crash-report uploads or remote language translation. The optional GitHub update check is disabled by default; release binaries are distributed internally and are not hosted on GitHub Releases. See `config.yml` for `update-checker-repository`.
+TemsProtect does **not** use bStats, donation keys, licence servers, crash-report uploads, remote language translation or update checks. Release binaries are distributed internally and are not hosted on GitHub Releases.
 
 ## Changelog
 

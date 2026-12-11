@@ -31,7 +31,6 @@ import net.coreprotect.paper.PaperAdapter;
 import net.coreprotect.patch.Patch;
 import net.coreprotect.services.BuildMetadata;
 import net.coreprotect.services.CoreProtectRuntime;
-import net.coreprotect.thread.NetworkHandler;
 import net.coreprotect.thread.Scheduler;
 import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.Color;
@@ -134,19 +133,6 @@ public class StatusCommand {
             UiFlag capturedFlag,
             long requestSeq) {
         try {
-            String versionCheck = "";
-            if (Config.getGlobal().CHECK_UPDATES) {
-                NetworkHandler.refreshUpdatesIfStale();
-                String latestVersion = NetworkHandler.latestVersion();
-                String latestEdgeVersion = NetworkHandler.latestEdgeVersion();
-                if (latestVersion != null) {
-                    versionCheck = " (" + Phrase.build(Phrase.LATEST_VERSION, "v" + latestVersion) + ")";
-                }
-                else if (latestEdgeVersion != null && !VersionUtils.isCommunityEdition()) {
-                    versionCheck = " (" + Phrase.build(Phrase.LATEST_VERSION, "v" + latestEdgeVersion) + ")";
-                }
-            }
-
             String editionTitle = "TemsProtect" + (VersionUtils.isCommunityEdition() ? " " + ConfigHandler.COMMUNITY_EDITION : "");
             String headerLine = Color.WHITE + "----- " + Color.DARK_AQUA + editionTitle + Color.WHITE + " -----";
 
@@ -157,7 +143,7 @@ public class StatusCommand {
                 version = "";
             }
             String versionSuffix = version.isEmpty() ? "" : " v" + version;
-            String versionLine = Color.DARK_AQUA + Phrase.build(Phrase.STATUS_VERSION, Color.WHITE, ConfigHandler.EDITION_NAME + versionSuffix + ".") + versionCheck;
+            String versionLine = Color.DARK_AQUA + Phrase.build(Phrase.STATUS_VERSION, Color.WHITE, ConfigHandler.EDITION_NAME + versionSuffix + ".");
 
             String licenseLine = null;
 

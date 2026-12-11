@@ -1,6 +1,12 @@
 # Changelogs
 
-Release history for TemsProtect. GitHub Releases are not used; build artifacts are distributed internally and the source is versioned by tag.
+Release history for TemsProtect. GitHub Releases are not used; build artifacts are distributed internally and the source history is tracked in git.
+
+26.4.2 - Remove release tracking
+
+- Remove the optional GitHub update checker, its background thread and the status/command update notices
+- Remove the `check-updates` and `update-checker-repository` configuration options
+- Remove the CI tag trigger now that releases and version tags are no longer used
 
 26.4.1 - Multi-module Gradle layout
 

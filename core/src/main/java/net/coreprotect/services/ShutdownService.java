@@ -18,7 +18,6 @@ import net.coreprotect.listener.player.PlayerQuitListener;
 import net.coreprotect.listener.player.inspector.BaseInspector;
 import net.coreprotect.paper.PaperAdapter;
 import net.coreprotect.thread.CacheHandler;
-import net.coreprotect.thread.NetworkHandler;
 import net.coreprotect.thread.TickTimeMonitor;
 import net.coreprotect.utility.Chat;
 import net.coreprotect.utility.Extensions;
@@ -122,8 +121,6 @@ public class ShutdownService {
                 DuckDBRecovery.shutdown(runtime);
                 TickTimeMonitor.shutdown();
                 CacheHandler.stopThread(2000L);
-                NetworkHandler.stopThreads(2000L);
-                UpdateCheckService.reset();
                 DonationKeyService.reset();
                 BaseInspector.shutdown();
                 ConfigHandler.performDisable();

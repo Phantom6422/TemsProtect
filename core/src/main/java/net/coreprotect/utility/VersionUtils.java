@@ -10,7 +10,6 @@ import net.coreprotect.CoreProtect;
 import net.coreprotect.config.ConfigHandler;
 import net.coreprotect.language.Phrase;
 import net.coreprotect.services.BuildMetadata;
-import net.coreprotect.thread.NetworkHandler;
 import net.coreprotect.worldedit.CoreProtectEditSessionEvent;
 
 public class VersionUtils {

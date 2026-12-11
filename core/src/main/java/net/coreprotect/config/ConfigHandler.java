@@ -95,7 +95,6 @@ import net.coreprotect.paper.PaperAdapter;
 import net.coreprotect.patch.Patch;
 import net.coreprotect.services.CoreProtectRuntime;
 import net.coreprotect.services.DonationKeyService;
-import net.coreprotect.services.UpdateCheckService;
 import net.coreprotect.spigot.SpigotAdapter;
 import net.coreprotect.thread.Scheduler;
 import net.coreprotect.utility.BlockUtils;
@@ -140,7 +139,7 @@ public class ConfigHandler {
     public static final String COMMUNITY_EDITION = "Community Edition";
     public static final String JAVA_VERSION = "25.0";
     public static final String MINECRAFT_VERSION = "1.16.5";
-    public static final String PATCH_VERSION = "26.4.1";
+    public static final String PATCH_VERSION = "26.4.2";
     public static final String LATEST_VERSION = "26.4";
     private static final String DEFAULT_SQLITE_DATABASE = "database.db";
     private static final String DEFAULT_DUCKDB_DATABASE = "database.duckdb";
@@ -3609,7 +3608,6 @@ public class ConfigHandler {
         dispenserNoChange.clear();
         dispenserPending.clear();
         populatedChunks.clear();
-        CommandHandler.clearVersionAlerts();
     }
 
     public static final class ReloadSnapshot {
@@ -3863,7 +3861,6 @@ public class ConfigHandler {
         try {
             clearTransientPlayerState();
             EntitySpawnTracking.clearSession();
-            UpdateCheckService.reset();
             DonationKeyService.reset();
             Database.closeConnection();
             ListenerHandler.unregisterNetworking(); // Unregister channels for networking API

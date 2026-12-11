@@ -4,7 +4,7 @@ plugins {
 
 defaultTasks(":paper:shadowJar")
 
-version = providers.gradleProperty("buildVersion").orElse("26.4.1").get()
+version = providers.gradleProperty("buildVersion").orElse("26.4.2").get()
 group = "net.temsprotect"
 
 subprojects {
